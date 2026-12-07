@@ -49,13 +49,13 @@ const displayDelta=d=>d===null?'تغییر نامعین':(d>=0?'↑ ':'↓ ')+fm
 const selection=(text,action,active=false)=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-pressed',active);b.onclick=action;return b;};
 const points=[[.12,.23],[.31,.16],[.54,.84],[.72,.26],[.49,.245],[.88,.50],[.105,.55],[.31,.46],[.45,.54],[.67,.55],[.28,.79],[.72,.83],[.88,.78],[.87,.22]];
 const discViews=new Map();
-function mountDisc(host,markup,scene){
+function mountDisc(host,markup,scene,open=false){
  let controller=discViews.get(host);
  if(!controller){
   controller=createDiscControls(host,scene);
   discViews.set(host,controller);
  }
- controller.load(markup);
+ controller.load(markup,open);
 }
 function createDiscControls(host,scene){
  const stage=document.createElement('div'),bar=document.createElement('div');
@@ -67,6 +67,20 @@ function createDiscControls(host,scene){
  bar.dir='ltr';
  const state={angle:0,zoom:1,x:0,y:0};
  let surface,levels,anchors,pins,links,mesh,frame=0,previousSelection;
+ // Layered view: 0 is the closed disc, 1 is the terrain lifted above its separated layers.
+ let layers=null,plates=[],drop=null,spread=0,spreadGoal=0,spreadFrame=0;
+ function openLayers(){
+  if(spread===spreadGoal||spreadFrame)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){spread=spreadGoal;return;}
+  let last=performance.now();
+  const step=now=>{
+   const d=(now-last)/520;last=now;
+   spread=spreadGoal>spread?Math.min(spreadGoal,spread+d):Math.max(spreadGoal,spread-d);
+   draw();
+   spreadFrame=spread===spreadGoal?0:requestAnimationFrame(step);
+  };
+  spreadFrame=requestAnimationFrame(step);
+ }
  const fingers=new Map();
  let dragging=false,start;
  const commands=[
@@ -108,10 +122,17 @@ function createDiscControls(host,scene){
   const clip=(value,limit)=>terrainRange(value,-limit,limit);
   state.x=clip(state.x,Math.max(0,zoom-1)*427);
   state.y=clip(state.y,Math.max(0,zoom-1)*273);
-  const x0=centerX+state.x,y0=centerY+state.y;
+  const ease=spread*spread*(3-2*spread),zs=zoom*(1-.34*ease);
+  const x0=centerX+state.x,yBase=centerY+state.y,y0=yBase-128*ease*zoom;
   const c=Math.cos(angle),s=Math.sin(angle),k=195/394;
   const rotate=([x,y,z])=>[c*(x-centerX)-s*(y-centerY+z)/k,k*s*(x-centerX)+c*(y-centerY+z)-z];
-  surface.setAttribute('transform',`translate(${x0} ${y0}) scale(${zoom}) translate(-480 -292)`);
+  surface.setAttribute('transform',`translate(${x0} ${y0}) scale(${zs}) translate(-480 -292)`);
+  if(layers){
+   layers.setAttribute('transform',`translate(${x0} ${yBase}) scale(${zoom}) translate(-480 -292)`);
+   layers.style.opacity=ease;
+   layers.style.pointerEvents=ease>.9?'auto':'none';
+   for(const plate of plates)plate.setAttribute('transform','translate(0 '+((1-ease)*(centerY- +plate.dataset.cy))+')');
+  }
   // Rotate horizontal slices about their own altitude to keep the vertical axis upright.
   for(const [path,z] of levels){
    const cy=centerY-z;
@@ -128,8 +149,17 @@ function createDiscControls(host,scene){
   }
   const nodes=anchors.map(p=>{
    const [x,y]=rotate(p);
-   return [x0+x*zoom,y0+y*zoom];
+   return [x0+x*zs,y0+y*zs];
   });
+  if(drop){
+   const cy=+drop.dataset.cy,ratio=+drop.dataset.rx/410,p=anchors[marker];
+   drop.style.opacity=cy?ease:0;
+   if(cy){
+    const [gx,gy]=rotate(p),tx=x0+gx*ratio*zoom,ty=yBase+(cy-centerY+(gy+p[2])*ratio)*zoom;
+    drop.querySelector('path').setAttribute('d',terrainLine([nodes[marker],[tx,ty]]));
+    drop.querySelector('ellipse').setAttribute('transform','translate('+terrainPoint([tx,ty])+')');
+   }
+  }
   const chosen=scene?marker:family;
   const boxes=terrainBoxes(nodes,chosen,scene);
   pins.forEach((pin,i)=>{
@@ -210,8 +240,14 @@ function createDiscControls(host,scene){
   const key={ArrowLeft:'left',ArrowRight:'right','+':'in','=':'in','-':'out','0':'reset'}[e.key];
   if(key&&!e.ctrlKey&&!e.metaKey){e.preventDefault();command(key);}
  });
- return {load(markup){
+ return {load(markup,open=false){
   stage.innerHTML=markup;
+  layers=stage.querySelector('.disc-layers');
+  plates=layers?[...layers.querySelectorAll('.fui-plate')]:[];
+  drop=stage.querySelector('.fui-drop');
+  spreadGoal=open&&layers?1:0;
+  if(!layers)spread=0;
+  openLayers();
   surface=stage.querySelector('.disc-surface');
   levels=[...surface.querySelectorAll('.fui-contour')].map(path=>[path,+path.dataset.height]);
   mesh={...discMeshes.get(surface.dataset.key),wire:surface.querySelector('.disc-wire'),dots:surface.querySelector('.disc-dots'),angle:0};
@@ -438,11 +474,46 @@ function landscape(){
  }
  return s+'</svg>';
 }
+// Layers under the lived terrain, shown separated in the technology-role view.
+const sceneStack=[
+ {name:'توجه و تجربهٔ اکنون',notes:['آرایش توجه، معنا و امکان کنش'],layer:'توجه و تجربهٔ اکنون',rx:185},
+ {name:'عادت‌های تفسیر و اعتماد',notes:['مسیر آشنای تفسیر و مرجع اعتماد'],layer:'عادت‌های تفسیر و اعتماد',rx:185},
+ {name:'حافظه، هویت و تاریخ زیسته',notes:['رسوب، فرسایش و بازآرایی در طول زمان'],layer:'حافظه، هویت و تاریخ زیسته',rx:185},
+ {name:'بستر مشترک صحنه',notes:['شرایط واقعی، بدن، محیط اجتماعی و نهادی'],layer:'واحد تحلیل و زمینهٔ مشترک',rx:197},
+ {name:'زیرساخت داده و فناوری',notes:['داده، محاسبه، شبکه و پلتفرم','مالکیت، کنترل و دسترسی'],role:1,rx:212}
+];
+const stackY=i=>290+38*i;
+const stackChosen=(item)=>item.role?roleId===item.role:sceneRecords[marker].layer===item.layer;
+function sceneStackSvg(){
+ let s='<g class="disc-layers" style="opacity:0">',labels='';
+ for(let i=sceneStack.length-1;i>=0;i--){
+  const item=sceneStack[i],cy=stackY(i),rx=item.rx,ry=rx/2,chosen=stackChosen(item);
+  s+='<g class="fui-plate'+(item.role?' is-tech':'')+(chosen?' is-selected':'')+'" data-cy="'+cy+'">'+
+   '<ellipse class="fui-plate-wall" cx="480" cy="'+(cy+6)+'" rx="'+rx+'" ry="'+ry+'"/>'+
+   '<ellipse class="fui-plate-top" cx="480" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'"/>'+
+   '<ellipse class="fui-plate-ring" cx="480" cy="'+cy+'" rx="'+rx*.86+'" ry="'+ry*.86+'"/>'+
+   (item.role?'<g class="fui-plate-badge"><circle cx="480" cy="'+(cy+ry-22)+'" r="10"/><text x="480" y="'+(cy+ry-17.5)+'" text-anchor="middle">'+fmt(item.role)+'</text></g>':'')+'</g>';
+  const left=i%2===1,w=214,h=22+item.notes.length*15,x=left?14:terrainW-14-w,y=cy-h/2,edge=480+(left?-rx:rx);
+  const full=item.name+' · '+item.notes.join(' · ');
+  labels+='<g class="fui-plate-label'+(chosen?' is-selected':'')+'" data-plate="'+i+'" role="button" tabindex="0" aria-pressed="'+chosen+'" aria-label="'+auditText(full)+'"><title>'+auditText(full)+'</title>'+
+   '<path class="fui-plate-leader" d="'+terrainLine([[edge,cy],[left?x+w:x,cy]])+'"/><circle class="fui-plate-dot" cx="'+edge+'" cy="'+cy+'" r="3"/>'+
+   '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>'+
+   '<text class="fui-plate-name" x="'+(x+w/2)+'" y="'+(y+18)+'" text-anchor="middle" direction="rtl">'+auditText(item.name)+'</text>'+
+   item.notes.map((note,n)=>'<text class="fui-plate-note" x="'+(x+w/2)+'" y="'+(y+33+n*15)+'" text-anchor="middle" direction="rtl">'+auditText(note)+'</text>').join('')+'</g>';
+ }
+ return s+labels+'</g>';
+}
 function sceneSvg(){
  const nodes=sceneRecords.map(({pin:[u,v]})=>terrainProject(u,v,sceneHeight(u,v)));
  const boxes=terrainBoxes(nodes,marker,true);
  let s=terrainFrame('scene','نقشهٔ موقعیت‌مند '+sceneProfiles[activeScene].title,'SCENE / W0'+(windowId+1));
+ const stacked=activeScene==='library';
+ if(stacked)s+=sceneStackSvg();
  s+=terrainSurface('scene',activeScene,sceneHeight);
+ if(stacked){
+  const under=sceneStack.findIndex(item=>item.layer===sceneRecords[marker].layer);
+  s+='<g class="fui-drop" data-cy="'+(under<0?0:stackY(under))+'" data-rx="'+(under<0?0:sceneStack[under].rx)+'" style="opacity:0"><path d="M0 0"/><ellipse rx="7" ry="3.5"/></g>';
+ }
  for(const [a,b,type] of sceneProfiles[activeScene].links){
   if(activeScene==='library'&&stateOf(sceneRecords[type==='protection'?b:a],windowId)==='missing')continue;
   s+='<path class="fui-relation '+(activeScene==='library'?type:'planned')+'" data-a="'+a+'" data-b="'+b+'" d="'+relationPath(nodes[a],nodes[b])+'"/>';
@@ -578,7 +649,9 @@ function scenePaint(){
  $('mainHeading').textContent=isScene?'چشم‌انداز موقعیت‌مند':'توپوگرافی خانواده‌ها';$('sceneTab').setAttribute('aria-pressed',isScene);
  $('sceneBox').hidden=!isScene;$('sceneControls').hidden=!isScene;$('sceneInspector').hidden=!isScene;$('familyInspector').hidden=isScene;$('fieldLegend').hidden=isScene;$('sceneLegend').hidden=!isScene;
  if(!isScene)return;
- mountDisc($('sceneBox'),sceneSvg(),true);
+ mountDisc($('sceneBox'),sceneSvg(),true,sceneLayer==='edt');
+ $('sceneBox').querySelectorAll('[data-plate]').forEach(n=>{const pick=()=>{const item=sceneStack[+n.dataset.plate];if(item.role)roleId=item.role;else{const i=sceneRecords.findIndex(z=>z.layer===item.layer);if(i<0)return;marker=i;if(sceneRecords[i].role)roleId=sceneRecords[i].role;}scenePaint();};n.onclick=pick;n.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pick();$('sceneBox').querySelector('[data-plate="'+n.dataset.plate+'"]').focus();}};});
+ $('sceneBox').closest('.card')?.querySelectorAll('.strata .tech-layer').forEach(n=>{n.hidden=sceneLayer!=='edt';});
  $('sceneBox').querySelectorAll('[data-marker]').forEach(n=>{const pick=()=>{marker=+n.dataset.marker;if(sceneRecords[marker].role)roleId=sceneRecords[marker].role;scenePaint();};n.onclick=pick;n.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pick();$('sceneBox').querySelector('[data-marker="'+marker+'"]').focus();}};});
  $('scenePick').value=marker;$('scenePhase').textContent=scenePhaseLabel(windowId);$('sceneTitle').textContent=r.name;$('sceneId').textContent=r.id+' / W0'+(windowId+1);$('sceneStatus').textContent=statusNames[status];$('sceneStatus').style.color=inks[status];
  const edited=markerOverride(r,windowId);

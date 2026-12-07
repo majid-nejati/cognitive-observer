@@ -164,3 +164,28 @@
 .disc-tools span{margin-left:auto;font-size:12px;text-align:right}
 @media(max-width:760px){.disc-tools{padding:8px 4px;justify-content:center;gap:3px}.disc-tools span{display:none}.disc-tools button{min-width:32px}.disc-tools button[data-view=reset]{padding:0 6px}}
 
+
+/* Separated layers under the lived terrain (technology-role view). */
+.strata b.tech-layer{border-color:var(--plum-61)}.strata b.tech-layer:last-of-type{border-color:var(--plum-81)}
+.fui-plate-wall{fill:var(--ink-18);stroke:var(--plum-49);stroke-width:1}
+.fui-plate-top{fill:var(--ink-24);fill-opacity:.95;stroke:var(--plum-61);stroke-width:1.2}
+.fui-plate-ring{fill:none;stroke:var(--plum-53);stroke-width:.8;stroke-dasharray:2 6}
+.fui-plate.is-tech .fui-plate-top{fill:var(--plum-37);stroke:var(--plum-81)}
+.fui-plate.is-tech .fui-plate-ring{stroke:var(--plum-66)}
+.fui-plate.is-selected .fui-plate-top{stroke:var(--peach-80);stroke-width:2;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--peach-80) 60%,transparent))}
+.fui-plate.is-selected .fui-plate-ring{stroke:var(--peach-72)}
+.fui-plate-badge circle{fill:var(--ink-22);stroke:var(--plum-81);stroke-width:1.2}
+.fui-plate-badge text{fill:var(--plum-88);font:600 12px var(--font-ui)}
+.fui-plate-label{cursor:pointer;outline:none}
+.fui-plate-label rect{fill:var(--ink-22);fill-opacity:.94;stroke:var(--plum-53);stroke-width:1}
+.fui-plate-leader{fill:none;stroke:var(--plum-61);stroke-width:1}
+.fui-plate-dot{fill:var(--plum-76)}
+.fui-plate-name{fill:var(--ink-93);font:650 13px var(--font-ui);pointer-events:none}
+.fui-plate-note{fill:var(--plum-80);font:10px var(--font-ui);pointer-events:none}
+.fui-plate-label.is-selected rect{fill:var(--ink-30);stroke:var(--peach-80)}
+.fui-plate-label.is-selected .fui-plate-name{fill:var(--peach-92)}
+.fui-plate-label.is-selected :is(.fui-plate-leader,.fui-plate-dot){stroke:var(--peach-80);fill:var(--peach-80)}
+.fui-plate-label:is(:hover,:focus-visible) rect{stroke:var(--peach-92);stroke-width:2}
+.fui-drop{pointer-events:none}
+.fui-drop path{fill:none;stroke:var(--peach-80);stroke-width:1.2;stroke-dasharray:3 4}
+.fui-drop ellipse{fill:var(--peach-80);fill-opacity:.35;stroke:var(--peach-92);stroke-width:1}
