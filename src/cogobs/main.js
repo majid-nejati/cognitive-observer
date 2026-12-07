@@ -373,7 +373,7 @@ function terrainSurface(kind,key,height){
  light=strips.map(strip=>terrainLine(strip.map(p=>p.slice(0,2)))).join('');
  dots=samples.map(p=>'M'+terrainPoint(p.slice(0,2))+'h.2').join('');
  const html='<g class="disc-surface" data-key="'+cacheKey+'" pointer-events="none">'+bezel(kind)+contourPaths(height,kind)+
-  '<path class="disc-wire" d="'+light+'" fill="none" stroke="#c2dcff" opacity=".13" stroke-width=".62"/><path class="disc-dots" d="'+dots+'" stroke="#cedaff" stroke-linecap="round" stroke-width="1.45" opacity=".52"/></g>';
+  '<path class="disc-wire" d="'+light+'" fill="none" stroke="#ffddbf" opacity=".13" stroke-width=".62"/><path class="disc-dots" d="'+dots+'" stroke="#ffddbf" stroke-linecap="round" stroke-width="1.45" opacity=".52"/></g>';
  terrainCache.set(cacheKey,html);
  return html;
 }
@@ -381,7 +381,7 @@ function terrainFrame(kind,title,stage){
  return `<svg class="fui-terrain fui-${kind}" viewBox="0 0 ${terrainW} ${terrainH}" dir="ltr" role="group" aria-label="${auditText(title)}">
  <defs>
  <linearGradient id="${kind}-ice" x1="0" y1="0" x2="1" y2=".6">
- <stop stop-color="#837bc2"/><stop offset=".34" stop-color="#87aeff"/><stop offset=".56" stop-color="#e0edff"/><stop offset=".72" stop-color="#8abaff"/><stop offset="1" stop-color="#756fc9"/></linearGradient>
+ <stop stop-color="#c39b7b"/><stop offset=".34" stop-color="#e6b38b"/><stop offset=".56" stop-color="#fff3ef"/><stop offset=".72" stop-color="#f4c19e"/><stop offset="1" stop-color="#c39b7b"/></linearGradient>
  <linearGradient id="${kind}-rim" x1=".12" y1=".08" x2=".82" y2=".95">
  <stop stop-color="#242239"/><stop offset=".18" stop-color="#9da9ff"/><stop offset=".3" stop-color="#475186"/><stop offset=".52" stop-color="#363862"/><stop offset=".73" stop-color="#b2c6ff"/><stop offset=".79" stop-color="#707fc6"/><stop offset="1" stop-color="#393353"/></linearGradient>
  <radialGradient id="${kind}-glint"><stop stop-color="#ecf3ff" stop-opacity=".96"/><stop offset=".46" stop-color="#98adff" stop-opacity=".45"/><stop offset="1" stop-color="#597bff" stop-opacity="0"/></radialGradient><radialGradient id="${kind}-well"><stop stop-color="#20213d"/><stop offset=".72" stop-color="#101226"/><stop offset="1" stop-color="#0a0a13"/></radialGradient>

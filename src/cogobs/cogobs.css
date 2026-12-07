@@ -140,7 +140,7 @@
 @media(max-width:695px){.fui-terrain{min-width:500px!important}.scene-profile-bar{padding-inline:10px}.scene-profile-bar label{flex-wrap:wrap}}
 #sceneBox,#map{background:radial-gradient(ellipse at 51% 49%,#24233d,#100f19 65%,#0d0c13 98%);border-color:#3b394e}
 .fui-contour{stroke-linejoin:round;pointer-events:none}
-.fui-terrain .fui-contour.major{filter:drop-shadow(0 0 2px #758cf286)}
+.fui-terrain .fui-contour.major{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--peach-80) 53%,transparent))}
 .fui-caption{fill:#8588a7;font:11px var(--font-mono);letter-spacing:1.5px;text-anchor:start}
 .fui-node .fui-label-frame{fill:#151522;fill-opacity:.88;stroke-opacity:.44}
 .fui-node .fui-label{font-size:14px;fill:#e6e9ff}
