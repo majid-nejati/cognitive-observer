@@ -36,3 +36,4 @@ use the editor.
 - Global listeners added in `main.js` must take the `signal` option so they stop on unmount.
 - Fonts and images are Lovable assets (`src/assets/*.asset.json`); the Vazirmatn `@font-face` is set in `__root.tsx` head.
 - Acceptance criteria and the prototype README are in `docs/`.
+- Colours, corner radii and fonts in `src/cogobs/cogobs.css` come from the `:root` tokens at its top (`--ink-*`, `--peach-*`, `--plum-*`, `--rose-*`, `--teal-*`, `--r-*`, `--font-*`); add no new raw hex there, and colours written in `main.js` SVG use the same token values. Only the round-map rules (`.fui-*`, `.disc-*`, `#sceneBox,#map`) keep their own blue values. Why: one palette across every section.
