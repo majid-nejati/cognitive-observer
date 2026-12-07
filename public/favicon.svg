@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><pattern id="s" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(55)"><rect width="6" height="3.4" fill="#f3f1ef"/></pattern></defs><rect width="64" height="64" rx="13" fill="#242429"/><polygon points="8,53 24,10 36,10 56,53 43.5,53 31,26 19.5,53" fill="url(#s)"/></svg>

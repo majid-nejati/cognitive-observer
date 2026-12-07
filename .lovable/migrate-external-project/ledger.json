@@ -1,0 +1,51 @@
+[
+  {
+    "capability": "code: single-page Persian RTL dashboard (entry, Evidence Field, 6 analysis views, coding/review, case, settings)",
+    "source": "index.html + src/main.js + src/styles.css",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "user review of every view against the reference screenshots"
+  },
+  {
+    "capability": "assets: Vazirmatn font, entry artwork, cognitive-scene figure",
+    "source": "src/assets, public/reference",
+    "outcome": "migrate to Lovable assets",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "reference screenshots (CogObs_*_Preview.png)",
+    "source": "public/reference",
+    "outcome": "not shipped; visual reference only",
+    "status": "accepted",
+    "next_action": "none"
+  },
+  {
+    "capability": "records: deterministic demo data generated in code",
+    "source": "src/main.js",
+    "outcome": "kept in code",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "persistence: browser localStorage (settings, case edits) and sessionStorage (identity, coding)",
+    "source": "src/main.js",
+    "outcome": "kept as-is; source states no backend for this phase",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "auth",
+    "source": "simulated local training entry, no passwords",
+    "outcome": "kept as simulation",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "schema / database / storage / external providers / endpoints / webhooks / schedules / secrets",
+    "source": "absent",
+    "outcome": "none needed",
+    "status": "accepted",
+    "next_action": "none"
+  }
+]

@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## CogObs
+- The app is the approved vanilla prototype mounted in `/`: `src/cogobs/markup.html` (page markup), `src/cogobs/main.js` (data, geometry, interactions, wrapped in `mountCogObs(signal)`), `src/cogobs/cogobs.css`, started by `src/cogobs/CogObsApp.tsx`. Why: fidelity to the approved look and behaviour; change these files in place rather than rewriting views in React.
+- `main.js` owns the DOM inside the host element; React must not render children there. Sections are hash links (`#desk`, `#traps`, ...) handled by `main.js`, not router routes.
+- Tailwind preflight is not loaded and `src/cogobs` is excluded from Tailwind's class scan. Why: the prototype stylesheet relies on browser default element styles and its class names clash with utilities.
+- Global listeners added in `main.js` must take the `signal` option so they stop on unmount.
+- Fonts and images are Lovable assets (`src/assets/*.asset.json`); the Vazirmatn `@font-face` is set in `__root.tsx` head.
+- Acceptance criteria and the prototype README are in `docs/`.
