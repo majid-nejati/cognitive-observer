@@ -5,9 +5,10 @@ import entryArt from "@/assets/observatory-entry.webp.asset.json";
 
 import markupSource from "./markup.html?raw";
 
-// The prototype's own page markup, with its two images pointed at the hosted copies.
+// The prototype's own page markup, with its images pointed at the hosted copies.
 const markup = markupSource
-  .replace("./reference/observatory-entry.webp", entryArt.url)
+  .split("./reference/observatory-entry.webp")
+  .join(entryArt.url)
   .replace("./reference/cognitive-scene.webp", sceneFigure.url);
 const html = { __html: markup };
 

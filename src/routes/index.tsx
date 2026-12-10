@@ -3,9 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CogObsApp } from "@/cogobs/CogObsApp";
 import cogobsCss from "@/cogobs/cogobs.css?url";
 
-const title = "CogObs · اتاق تحلیل میدان";
+const title = "سرشک · سامانهٔ رصدخانهٔ شناختی کشور";
 const description =
-  "رصدخانهٔ شناختی: میدان شواهد، کهن‌الگوها، معیار RC، زنجیرهٔ E0–E5 و کدگذاری و ارزیابی با دادهٔ تمرینی.";
+  "سرشک، سامانهٔ رصدخانهٔ شناختی کشور: میدان شواهد، کهن‌الگوها، معیار RC، زنجیرهٔ E0–E5 و کدگذاری و ارزیابی با دادهٔ تمرینی.";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
