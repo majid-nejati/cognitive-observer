@@ -1,0 +1,15 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+    # Uncomment when you have local secrets / Vite build-time vars:
+    # env_file:
+    #   - .env
+    restart: unless-stopped
