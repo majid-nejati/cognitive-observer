@@ -1,14 +1,14 @@
 import { useEffect, useRef } from "react";
 
 import sceneFigure from "@/assets/cognitive-scene.webp.asset.json";
-import entryArt from "@/assets/observatory-entry.webp.asset.json";
+import entryArt from "@/assets/images/observatory-entry.webp";
 
 import markupSource from "./markup.html?raw";
 
-// The prototype's own page markup, with its images pointed at the hosted copies.
+// The prototype's own page markup, with its images pointed at their asset URLs.
 const markup = markupSource
   .split("./reference/observatory-entry.webp")
-  .join(entryArt.url)
+  .join(entryArt)
   .replace("./reference/cognitive-scene.webp", sceneFigure.url);
 const html = { __html: markup };
 
